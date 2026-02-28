@@ -1,40 +1,43 @@
-# NoteMarket - PDF Notes Marketplace
+# NoteMarket - PDF Notes Marketplace PRD
 
 ## Problem Statement
-Build an app where admins upload PDF notes organized by course topics, and students can purchase and access the courses.
+Build an app where admins upload PDF notes organized by course topics, and students can purchase and access the courses using React and Node.js.
 
 ## Architecture
-- **Frontend**: React with Tailwind CSS, shadcn/ui components
-- **Backend**: FastAPI (Python) with MongoDB
-- **Payments**: Stripe Checkout integration
-- **Auth**: JWT-based authentication (admin/student roles)
+- **Frontend**: React + Tailwind CSS + shadcn/ui
+- **Backend**: Node.js + Express.js + MongoDB (Mongoose)
+- **Payments**: Stripe Checkout
+- **Auth**: JWT-based authentication
+- **Deployment**: Vercel-ready configuration
 
 ## User Personas
-1. **Admin/Educator**: Creates courses, topics, uploads PDF notes, views sales analytics
+1. **Admin/Educator**: Creates courses, topics, uploads PDFs, views analytics
 2. **Student**: Browses courses, purchases access, views/downloads PDFs
 
-## Core Requirements
-- [x] User authentication (register/login) with role selection
+## Core Requirements (Implemented)
+- [x] User authentication with role selection (admin/student)
 - [x] Admin dashboard with course/topic/note management
-- [x] PDF upload and storage
+- [x] PDF upload and secure storage
 - [x] Course catalog with search
-- [x] Course detail page with topics and notes
+- [x] Course detail page with topic accordion
 - [x] Stripe payment integration
 - [x] Student dashboard showing purchased courses
 - [x] PDF viewer with download option
+- [x] Vercel deployment configuration
 
 ## What's Been Implemented (Feb 28, 2026)
-### Backend
-- User auth (register, login, JWT tokens)
+
+### Backend (Node.js/Express)
+- User auth: register, login, JWT tokens
 - Course CRUD operations
 - Topic CRUD operations
-- PDF note upload and management
+- PDF note upload (Multer)
 - Stripe checkout session creation
 - Payment status polling
 - Purchase tracking
 - Admin statistics endpoint
 
-### Frontend
+### Frontend (React)
 - Landing page with hero section
 - Auth pages (login/register with role selection)
 - Admin dashboard (overview, courses, topics & notes)
@@ -44,23 +47,19 @@ Build an app where admins upload PDF notes organized by course topics, and stude
 - PDF viewer with download
 - Checkout success page with polling
 
-## Prioritized Backlog
-### P0 (Critical)
-- All implemented ✅
+### Deployment
+- Vercel configuration for backend (vercel.json)
+- Vercel configuration for frontend (vercel.json)
 
-### P1 (Important)
-- Email notifications for purchases
-- Course preview for unpurchased users
-- More course metadata (duration, difficulty)
-
-### P2 (Nice to Have)
-- Course reviews/ratings
-- Progress tracking
-- Search filters (price range, category)
-- Admin course analytics dashboard
+## Key Files
+- `/backend/server.js` - Express app entry
+- `/backend/routes/` - API route handlers
+- `/backend/models/` - Mongoose models
+- `/frontend/src/pages/` - React pages
+- `/README.md` - Complete documentation
 
 ## Next Tasks
-1. Add email notifications using SendGrid/Resend
+1. Add email notifications for purchases
 2. Implement course categories/tags
 3. Add student progress tracking
-4. Enhance admin analytics
+4. Enhance admin analytics dashboard
