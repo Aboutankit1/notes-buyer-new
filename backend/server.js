@@ -14,6 +14,7 @@ const topicRoutes = require('./routes/topics');
 const noteRoutes = require('./routes/notes');
 const purchaseRoutes = require('./routes/purchases');
 const adminRoutes = require('./routes/admin');
+const checkoutRoutes = require('./routes/checkout');   // ✅ ADDED
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use('/api/topics', topicRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/purchases', purchaseRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/checkout', checkoutRoutes);   // ✅ ADDED (VERY IMPORTANT)
 
 // Root endpoint
 app.get('/api', (req, res) => {
