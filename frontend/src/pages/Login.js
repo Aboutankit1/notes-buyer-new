@@ -22,7 +22,15 @@ export default function Login() {
     try {
       const user = await login(email, password);
       toast.success("Welcome back!");
-      navigate(user.role === "admin" ? "/admin" : "/dashboard");
+      
+      // Check if there's a pending checkout
+      const pendingSession = localStorage.getItem("pendingCheckoutSession");
+      if (pendingSession) {
+        localStorage.removeItem("pendingCheckoutSession");
+        navigate(`/checkout/success?session_id=${pendingSession}`);
+      } else {
+        navigate(user.role === "admin" ? "/admin" : "/dashboard");
+      }
     } catch (error) {
       toast.error(error.response?.data?.detail || "Invalid credentials");
     } finally {

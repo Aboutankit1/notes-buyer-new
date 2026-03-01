@@ -12,26 +12,31 @@ export default function CheckoutSuccess() {
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState("loading");
   const [paymentData, setPaymentData] = useState(null);
-  const { user, getAuthHeader } = useAuth();
+  const { user, getAuthHeader, isLoading } = useAuth();
   const navigate = useNavigate();
   const sessionId = searchParams.get("session_id");
 
   useEffect(() => {
+    // Wait for auth to load first
+    if (isLoading) return;
+
     if (!sessionId) {
       navigate("/courses");
       return;
     }
 
     if (!user) {
+      // Store the session ID and redirect to login
+      localStorage.setItem("pendingCheckoutSession", sessionId);
       navigate("/login");
       return;
     }
 
     pollPaymentStatus(0);
-  }, [sessionId, user]);
+  }, [sessionId, user, isLoading, navigate]);
 
   const pollPaymentStatus = async (attempts) => {
-    const maxAttempts = 5;
+    const maxAttempts = 10;
     const pollInterval = 2000;
 
     if (attempts >= maxAttempts) {
@@ -40,27 +45,34 @@ export default function CheckoutSuccess() {
     }
 
     try {
-      const response = await axios.get(
-        `${API}/checkout/status/${sessionId}`,
-        { headers: getAuthHeader() }
-      );
+      const response = await axios.get(`${API}/checkout/status/${sessionId}`, {
+        headers: getAuthHeader(),
+      });
 
       setPaymentData(response.data);
 
       if (response.data.payment_status === "paid") {
         setStatus("success");
         toast.success("Payment successful!");
+        localStorage.removeItem("pendingCheckoutSession");
         return;
-      } else if (response.data.status === "expired") {
+      } else if (
+        response.data.status === "expired" ||
+        response.data.payment_status === "unpaid"
+      ) {
         setStatus("expired");
         return;
       }
 
-      setStatus("processing");
+      // Still processing
       setTimeout(() => pollPaymentStatus(attempts + 1), pollInterval);
     } catch (error) {
       console.error("Status check failed:", error);
-      setStatus("error");
+      if (error.response?.status === 401) {
+        navigate("/login");
+      } else {
+        setStatus("error");
+      }
     }
   };
 
@@ -68,7 +80,10 @@ export default function CheckoutSuccess() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
       <Link to="/" className="flex items-center gap-2 mb-12">
         <BookOpen className="w-8 h-8 text-primary" />
-        <span className="text-xl font-semibold" style={{ fontFamily: 'Playfair Display, serif' }}>
+        <span
+          className="text-xl font-semibold"
+          style={{ fontFamily: "Playfair Display, serif" }}
+        >
           NoteMarket
         </span>
       </Link>
@@ -89,16 +104,24 @@ export default function CheckoutSuccess() {
             </div>
             <h1 className="text-3xl font-medium mb-3">Payment Successful!</h1>
             <p className="text-muted-foreground mb-8">
-              Thank you for your purchase. You now have full access to the course.
+              Thank you for your purchase. You now have full access to the
+              course.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/dashboard">
-                <Button className="w-full sm:w-auto" data-testid="success-dashboard-btn">
+                <Button
+                  className="w-full sm:w-auto"
+                  data-testid="success-dashboard-btn"
+                >
                   Go to Dashboard
                 </Button>
               </Link>
               <Link to="/courses">
-                <Button variant="outline" className="w-full sm:w-auto" data-testid="success-courses-btn">
+                <Button
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  data-testid="success-courses-btn"
+                >
                   Browse More Courses
                 </Button>
               </Link>
@@ -124,7 +147,8 @@ export default function CheckoutSuccess() {
             </div>
             <h1 className="text-3xl font-medium mb-3">Something Went Wrong</h1>
             <p className="text-muted-foreground mb-8">
-              We couldn't verify your payment. Please contact support if you were charged.
+              We couldn't verify your payment. Please contact support if you
+              were charged.
             </p>
             <Link to="/courses">
               <Button data-testid="error-courses-btn">Back to Courses</Button>

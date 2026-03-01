@@ -77,13 +77,21 @@ router.get("/status/:sessionId", auth, async (req, res) => {
     const transaction = await Transaction.findOne({
       sessionId: req.params.sessionId,
     });
-    if (!transaction)
+    
+    if (!transaction) {
       return res.status(404).json({ detail: "Transaction not found" });
+    }
+
+    // Verify the transaction belongs to the user
+    if (transaction.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ detail: "Unauthorized" });
+    }
 
     const session = await stripe.checkout.sessions.retrieve(
       req.params.sessionId,
     );
 
+    // Update transaction
     transaction.status = session.status;
     transaction.paymentStatus = session.payment_status;
     await transaction.save();
@@ -104,6 +112,7 @@ router.get("/status/:sessionId", auth, async (req, res) => {
           sessionId: session.id,
           status: "completed",
         });
+        console.log(`Purchase created for user ${transaction.userId}, course ${transaction.courseId}`);
       }
     }
 
@@ -114,6 +123,7 @@ router.get("/status/:sessionId", auth, async (req, res) => {
       currency: session.currency,
     });
   } catch (error) {
+    console.error("Status check error:", error);
     res.status(500).json({ detail: error.message });
   }
 });
@@ -163,6 +173,7 @@ router.post(
             sessionId: session.id,
             status: "completed",
           });
+          console.log(`Webhook: Purchase created for user ${metadata.user_id}, course ${metadata.course_id}`);
         }
       }
 

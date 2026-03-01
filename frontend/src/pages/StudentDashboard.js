@@ -8,8 +8,6 @@ import {
   BookOpen, 
   BookMarked,
   FileText,
-  Eye,
-  Download,
   LogOut,
   ShoppingBag,
   ArrowRight
@@ -30,24 +28,34 @@ export default function StudentDashboard() {
 
   const fetchPurchases = async () => {
     try {
+      console.log("Fetching purchases...");
       const response = await axios.get(`${API}/purchases`, {
         headers: getAuthHeader()
       });
+      console.log("Purchases response:", response.data);
       setPurchases(response.data);
 
-      // Fetch course details for each purchase
-      const coursePromises = response.data.map(p => 
-        axios.get(`${API}/courses/${p.course_id}`)
-      );
-      const courseResponses = await Promise.all(coursePromises);
-      
-      const coursesMap = {};
-      courseResponses.forEach((res, idx) => {
-        coursesMap[response.data[idx].course_id] = res.data;
-      });
-      setCoursesData(coursesMap);
+      if (response.data.length > 0) {
+        // Fetch course details for each purchase
+        const coursePromises = response.data.map(p => 
+          axios.get(`${API}/courses/${p.course_id}`).catch(err => {
+            console.error(`Failed to fetch course ${p.course_id}:`, err);
+            return null;
+          })
+        );
+        const courseResponses = await Promise.all(coursePromises);
+        
+        const coursesMap = {};
+        courseResponses.forEach((res, idx) => {
+          if (res && res.data) {
+            coursesMap[response.data[idx].course_id] = res.data;
+          }
+        });
+        console.log("Courses map:", coursesMap);
+        setCoursesData(coursesMap);
+      }
     } catch (error) {
-      console.error("Failed to fetch purchases:", error);
+      console.error("Failed to fetch purchases:", error.response || error);
     } finally {
       setLoading(false);
     }
@@ -88,7 +96,7 @@ export default function StudentDashboard() {
       <div className="bg-muted/50 py-12 px-6 md:px-12 lg:px-24">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-2">
-            Welcome back, {user?.name?.split(' ')[0]}!
+            Welcome back, {user?.name?.split(' ')[0] || 'Student'}!
           </h1>
           <p className="text-lg text-muted-foreground">
             Access your purchased courses and study materials.
